@@ -8,7 +8,8 @@ SQL versionado de `peaker_social` (PostgreSQL 16), la base de datos de `social-s
 schema/
 ├── 00.0001.0000/001-initial-schema.sql
 ├── 00.0002.0000/001-add-follows-and-profile-directory.sql
-└── 00.0003.0000/001-add-blocks.sql
+├── 00.0003.0000/001-add-blocks.sql
+└── 00.0004.0000/001-add-feed-ascents.sql
 ```
 
 Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué aporta cada versión:
@@ -18,6 +19,7 @@ Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué ap
 | `00.0001.0000` | Andamiaje (P1): `deleted_users` (fila lápida de `UserDeleted`), `outbox_messages` con `ix_outbox_messages_processed_at_utc` y `processed_messages` |
 | `00.0002.0000` | Seguir (P2a): `profile_directory` (copia de la visibilidad de cada perfil) y `follows`, con `ck_follows_not_self`, `ux_follows_pair` y los índices parciales de aceptados y pendientes |
 | `00.0003.0000` | Bloqueo (P2b): `blocks`, con `ck_blocks_not_self`, `ux_blocks_pair` y `ix_blocks_blocked` |
+| `00.0004.0000` | Feed (P4): `feed_ascents`, copia de las ascensiones con lápida (`is_deleted`) y `last_event_at_utc`, y los índices `ix_feed_ascents_user_registered` (parcial, para la consulta del feed), `ix_feed_ascents_public_peak` e `ix_feed_ascents_peak` |
 
 ## Cómo se genera
 
