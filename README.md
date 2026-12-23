@@ -10,7 +10,8 @@ schema/
 ├── 00.0002.0000/001-add-follows-and-profile-directory.sql
 ├── 00.0003.0000/001-add-blocks.sql
 ├── 00.0004.0000/001-add-feed-ascents.sql
-└── 00.0005.0000/001-add-kudos.sql
+├── 00.0005.0000/001-add-kudos.sql
+└── 00.0006.0000/001-add-moderation.sql
 ```
 
 Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué aporta cada versión:
@@ -22,6 +23,7 @@ Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué ap
 | `00.0003.0000` | Bloqueo (P2b): `blocks`, con `ck_blocks_not_self`, `ux_blocks_pair` y `ix_blocks_blocked` |
 | `00.0004.0000` | Feed (P4): `feed_ascents`, copia de las ascensiones con lápida (`is_deleted`) y `last_event_at_utc`, y los índices `ix_feed_ascents_user_registered` (parcial, para la consulta del feed), `ix_feed_ascents_public_peak` e `ix_feed_ascents_peak` |
 | `00.0005.0000` | Kudos (P5): `kudos`, uno por montañero y ascensión con `ux_kudos_pair`, e `ix_kudos_user` para la baja |
+| `00.0006.0000` | Moderación (P6): `reports` (denuncias y avisos, con `ux_reports_reporter_target` parcial para una denuncia por denunciante y contenido), `moderation_actions` (traza solo de inserción: los triggers `tr_moderation_actions_immutable` y `tr_moderation_actions_no_truncate` rechazan `UPDATE`, `DELETE` y `TRUNCATE`), `notifications` (bandeja, con `payload` `jsonb`) y `profile_directory.moderation_status` |
 
 ## Cómo se genera
 
