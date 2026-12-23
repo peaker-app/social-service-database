@@ -12,7 +12,10 @@ schema/
 ├── 00.0004.0000/001-add-feed-ascents.sql
 ├── 00.0005.0000/001-add-kudos.sql
 ├── 00.0006.0000/001-add-moderation.sql
-└── 00.0007.0000/001-add-comments.sql
+├── 00.0007.0000/001-add-comments.sql
+├── 00.0008.0000/001-add-clubs.sql
+├── 00.0009.0000/001-defer-club-owner-uniqueness.sql
+└── 00.0010.0000/001-add-club-avatar.sql
 ```
 
 Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué aporta cada versión:
@@ -26,6 +29,9 @@ Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué ap
 | `00.0005.0000` | Kudos (P5): `kudos`, uno por montañero y ascensión con `ux_kudos_pair`, e `ix_kudos_user` para la baja |
 | `00.0006.0000` | Moderación (P6): `reports` (denuncias y avisos, con `ux_reports_reporter_target` parcial para una denuncia por denunciante y contenido), `moderation_actions` (traza solo de inserción: los triggers `tr_moderation_actions_immutable` y `tr_moderation_actions_no_truncate` rechazan `UPDATE`, `DELETE` y `TRUNCATE`), `notifications` (bandeja, con `payload` `jsonb`) y `profile_directory.moderation_status` |
 | `00.0007.0000` | Comentarios (P7): `comments`, con `moderation_status` para ocultarlos, `ix_comments_ascent (ascent_id, created_at_utc, id)` para el hilo en orden ascendente e `ix_comments_author` para la baja y el tope de 10 por minuto |
+| `00.0008.0000` | Clubes (P8a): extensión `unaccent` y función `immutable_unaccent`, `clubs` (con `ux_clubs_slug` y `ux_clubs_folded_name` sobre `lower(immutable_unaccent(name))` para el nombre único sin mayúsculas ni acentos) y `club_memberships` (FK en cascada, `ux_club_memberships_pair` y `ux_club_memberships_owner` parcial: un solo owner por club) |
+| `00.0009.0000` | Membresías (P8a): sustituye el índice parcial `ux_club_memberships_owner` por una restricción de exclusión con el mismo nombre, `DEFERRABLE INITIALLY DEFERRED`, para que transferir la propiedad (bajar al owner y subir al sucesor) se compruebe al confirmar |
+| `00.0010.0000` | Avatar de club (P8a): `clubs.avatar_public_id`, el identificador del recurso `authenticated` de Cloudinary |
 
 ## Cómo se genera
 
