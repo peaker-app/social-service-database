@@ -11,7 +11,8 @@ schema/
 ├── 00.0003.0000/001-add-blocks.sql
 ├── 00.0004.0000/001-add-feed-ascents.sql
 ├── 00.0005.0000/001-add-kudos.sql
-└── 00.0006.0000/001-add-moderation.sql
+├── 00.0006.0000/001-add-moderation.sql
+└── 00.0007.0000/001-add-comments.sql
 ```
 
 Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué aporta cada versión:
@@ -24,6 +25,7 @@ Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué ap
 | `00.0004.0000` | Feed (P4): `feed_ascents`, copia de las ascensiones con lápida (`is_deleted`) y `last_event_at_utc`, y los índices `ix_feed_ascents_user_registered` (parcial, para la consulta del feed), `ix_feed_ascents_public_peak` e `ix_feed_ascents_peak` |
 | `00.0005.0000` | Kudos (P5): `kudos`, uno por montañero y ascensión con `ux_kudos_pair`, e `ix_kudos_user` para la baja |
 | `00.0006.0000` | Moderación (P6): `reports` (denuncias y avisos, con `ux_reports_reporter_target` parcial para una denuncia por denunciante y contenido), `moderation_actions` (traza solo de inserción: los triggers `tr_moderation_actions_immutable` y `tr_moderation_actions_no_truncate` rechazan `UPDATE`, `DELETE` y `TRUNCATE`), `notifications` (bandeja, con `payload` `jsonb`) y `profile_directory.moderation_status` |
+| `00.0007.0000` | Comentarios (P7): `comments`, con `moderation_status` para ocultarlos, `ix_comments_ascent (ascent_id, created_at_utc, id)` para el hilo en orden ascendente e `ix_comments_author` para la baja y el tope de 10 por minuto |
 
 ## Cómo se genera
 
