@@ -14,7 +14,8 @@ schema/
 ├── 00.0006.0000/001-add-moderation.sql
 ├── 00.0007.0000/001-add-comments.sql
 ├── 00.0008.0000/001-add-clubs.sql
-└── 00.0009.0000/001-defer-club-owner-uniqueness.sql
+├── 00.0009.0000/001-defer-club-owner-uniqueness.sql
+└── 00.0010.0000/001-add-club-avatar.sql
 ```
 
 Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué aporta cada versión:
@@ -30,6 +31,7 @@ Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué ap
 | `00.0007.0000` | Comentarios (P7): `comments`, con `moderation_status` para ocultarlos, `ix_comments_ascent (ascent_id, created_at_utc, id)` para el hilo en orden ascendente e `ix_comments_author` para la baja y el tope de 10 por minuto |
 | `00.0008.0000` | Clubes (P8a): extensión `unaccent` y función `immutable_unaccent`, `clubs` (con `ux_clubs_slug` y `ux_clubs_folded_name` sobre `lower(immutable_unaccent(name))` para el nombre único sin mayúsculas ni acentos) y `club_memberships` (FK en cascada, `ux_club_memberships_pair` y `ux_club_memberships_owner` parcial: un solo owner por club) |
 | `00.0009.0000` | Membresías (P8a): sustituye el índice parcial `ux_club_memberships_owner` por una restricción de exclusión con el mismo nombre, `DEFERRABLE INITIALLY DEFERRED`, para que transferir la propiedad (bajar al owner y subir al sucesor) se compruebe al confirmar |
+| `00.0010.0000` | Avatar de club (P8a): `clubs.avatar_public_id`, el identificador del recurso `authenticated` de Cloudinary |
 
 ## Cómo se genera
 
