@@ -15,7 +15,8 @@ schema/
 ├── 00.0007.0000/001-add-comments.sql
 ├── 00.0008.0000/001-add-clubs.sql
 ├── 00.0009.0000/001-defer-club-owner-uniqueness.sql
-└── 00.0010.0000/001-add-club-avatar.sql
+├── 00.0010.0000/001-add-club-avatar.sql
+└── 00.0011.0000/001-add-notification-indexes.sql
 ```
 
 Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué aporta cada versión:
@@ -32,6 +33,7 @@ Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué ap
 | `00.0008.0000` | Clubes (P8a): extensión `unaccent` y función `immutable_unaccent`, `clubs` (con `ux_clubs_slug` y `ux_clubs_folded_name` sobre `lower(immutable_unaccent(name))` para el nombre único sin mayúsculas ni acentos) y `club_memberships` (FK en cascada, `ux_club_memberships_pair` y `ux_club_memberships_owner` parcial: un solo owner por club) |
 | `00.0009.0000` | Membresías (P8a): sustituye el índice parcial `ux_club_memberships_owner` por una restricción de exclusión con el mismo nombre, `DEFERRABLE INITIALLY DEFERRED`, para que transferir la propiedad (bajar al owner y subir al sucesor) se compruebe al confirmar |
 | `00.0010.0000` | Avatar de club (P8a): `clubs.avatar_public_id`, el identificador del recurso `authenticated` de Cloudinary |
+| `00.0011.0000` | Notificaciones (P9): `ix_notifications_unread` (parcial sobre `recipient_id` con `read_at_utc IS NULL`, para el contador de no leídas) e `ix_notifications_actor` (parcial sobre `actor_id`, para borrar en la baja las que provocó el usuario). Sin columnas nuevas: los tipos nuevos caben en `type` y `subject_type` |
 
 ## Cómo se genera
 
