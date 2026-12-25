@@ -21,7 +21,8 @@ schema/
 ├── 00.0013.0000/001-add-follow-suggestions.sql
 ├── 00.0014.0000/001-add-feed-ascent-companions.sql
 ├── 00.0015.0000/001-add-challenges.sql
-└── 00.0016.0000/001-add-club-ranking.sql
+├── 00.0016.0000/001-add-club-ranking.sql
+└── 00.0017.0000/001-add-push-devices.sql
 ```
 
 Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué aporta cada versión:
@@ -44,6 +45,7 @@ Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué ap
 | `00.0014.0000` | Etiquetas de compañeros (P12): `feed_ascent_companions` (`ascent_id`, `user_id`; clave compuesta y borrado en cascada desde `feed_ascents`) con `ix_feed_ascent_companions_user` (`user_id, ascent_id`). La rama del feed que trae las ascensiones en las que sale alguien a quien sigues parte de ese índice y busca cada ascensión por su clave, así que su coste depende de las etiquetas de la gente seguida y no del tamaño de `feed_ascents` |
 | `00.0015.0000` | Retos mensuales e insignias (P13): `challenges` (mes, tipo, objetivo, altitud mínima y estado, con `ix_challenges_month` para el tope de 10 por mes y `ix_challenges_starts_on` para los retos del mes), `challenge_participants` (único por reto y usuario, `ix_challenge_participants_user` para evaluar insignias y para la baja) y `challenge_badges` (único por reto y usuario, `ix_challenge_badges_user` para las insignias del perfil). El progreso no se guarda: se calcula sobre `feed_ascents` |
 | `00.0016.0000` | Ranking del club (P14): `club_memberships.show_in_ranking` (`boolean NOT NULL DEFAULT true`), el interruptor «Aparecer en el ranking» de cada miembro. El ranking no se guarda: se calcula al vuelo sobre `feed_ascents`, sin índice nuevo (medido con 500 miembros y 20 000 ascensiones) |
+| `00.0017.0000` | Notificaciones push en la app (P15 · B16): `push_devices` (instalación y token únicos, `ix_push_devices_user` para enviar y para la baja; token de hasta 1024 caracteres, por el límite del índice único B-tree) y `profile_directory.display_name`, el nombre visible para el texto de las push, que llega en `ProfileUpdated` |
 
 ## Cómo se genera
 
