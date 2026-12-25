@@ -19,7 +19,8 @@ schema/
 ├── 00.0011.0000/001-add-notification-indexes.sql
 ├── 00.0012.0000/001-add-feed-ascent-user-peak-index.sql
 ├── 00.0013.0000/001-add-follow-suggestions.sql
-└── 00.0014.0000/001-add-feed-ascent-companions.sql
+├── 00.0014.0000/001-add-feed-ascent-companions.sql
+└── 00.0015.0000/001-add-challenges.sql
 ```
 
 Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué aporta cada versión:
@@ -40,6 +41,7 @@ Todos generados, idempotentes y **acumulativos** (`DEVELOPMENT.md` §8). Qué ap
 | `00.0012.0000` | Quién de los que sigo ha subido este pico (P10): `ix_feed_ascents_user_peak`, parcial sobre `(user_id, peak_id)` con las ascensiones no borradas, visibles y no `Private`. La consulta parte de los seguidos y busca sus ascensiones en el pico; sin él, en un pico con decenas de miles de ascensiones recorría todas (263 ms frente a 22 ms medidos) |
 | `00.0013.0000` | Sugerencias de a quién seguir (P11): `profile_directory.country_code` (país del perfil, con `ix_profile_directory_country` parcial), `suggestion_dismissals` (descartes, `ux_suggestion_dismissals_pair` e `ix_suggestion_dismissals_dismissed` para la baja), `suggestion_opt_outs` (quien no quiere que le sugieran) y dos índices de `feed_ascents` para la puntuación: `ix_feed_ascents_peak_public_date` (`peak_id, ascent_date DESC` incluyendo `user_id`, parcial `Public`), que sirve las 1.000 ascensiones públicas más recientes de cada pico, e `ix_feed_ascents_user_date` (`user_id, ascent_date DESC` incluyendo `peak_id`, sin las borradas), que sirve los picos más recientes del usuario |
 | `00.0014.0000` | Etiquetas de compañeros (P12): `feed_ascent_companions` (`ascent_id`, `user_id`; clave compuesta y borrado en cascada desde `feed_ascents`) con `ix_feed_ascent_companions_user` (`user_id, ascent_id`). La rama del feed que trae las ascensiones en las que sale alguien a quien sigues parte de ese índice y busca cada ascensión por su clave, así que su coste depende de las etiquetas de la gente seguida y no del tamaño de `feed_ascents` |
+| `00.0015.0000` | Retos mensuales e insignias (P13): `challenges` (mes, tipo, objetivo, altitud mínima y estado, con `ix_challenges_month` para el tope de 10 por mes y `ix_challenges_starts_on` para los retos del mes), `challenge_participants` (único por reto y usuario, `ix_challenge_participants_user` para evaluar insignias y para la baja) y `challenge_badges` (único por reto y usuario, `ix_challenge_badges_user` para las insignias del perfil). El progreso no se guarda: se calcula sobre `feed_ascents` |
 
 ## Cómo se genera
 
